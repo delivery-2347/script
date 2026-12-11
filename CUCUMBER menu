@@ -134,9 +134,11 @@ game:GetService("Players").LocalPlayer.PlayerGui.MenuGui.Menu.TabContents.Shop.S
 
 do 
     local Players = game:GetService("Players")
+
     local LocalPlayer = Players.LocalPlayer
-    local FolderSpawnedInToys = LocalPlayer.Name .. "SpawnedInToys"
-    local Inventory = game:GetService("Workspace"):FindFirstChild(FolderSpawnedInToys)
+    local LocalToysFolderName = LocalPlayer.Name .. "SpawnedInToys"
+    local Inventory = workspace:FindFirstChild(LocalToysFolderName) or workspace:WaitForChild(LocalToysFolderName)
+
     local ReplicatedStorage = game:GetService("ReplicatedStorage")
     local MenuToys = ReplicatedStorage:FindFirstChild("MenuToys")
     local DestroyToy = MenuToys:FindFirstChild("DestroyToy")
@@ -148,12 +150,17 @@ do
     TextButtonclear.BackgroundColor3 = Color3.fromRGB(0, 176, 0)
     TextButtonclear.FontFace = Font.new([[rbxasset://fonts/families/SourceSansPro.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal)
     TextButtonclear.Size = UDim2.new(0, 200, 0, 50)
+    TextButtonclear.AnchorPoint = Vector2.new(1,1)
     TextButtonclear.BorderColor3 = Color3.fromRGB(0, 0, 0)
     TextButtonclear.Position = UDim2.new(0.7, 0, 0.8, 0)
     TextButtonclear.Text = "clear all toy"
     TextButtonclear.MouseButton1Click:Connect(function()
-        for _, obj in ipairs(Inventory:GetChildren()) do
-            DestroyToy:FireServer(obj)
-        end
+        pcall(function()
+            if Inventory and DestroyToy then
+                for _, obj in ipairs(Inventory:GetChildren()) do
+                        DestroyToy:FireServer(obj)
+                end
+            end
+        end)
     end)
 end
